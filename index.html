@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Not So Secure</title>
+	<link href="style.css" rel="stylesheet">
+</head>
+
+<body>
+	<header>
+		<h1 class="brand-heading-1"> Not So Secure</h1>
+		<p>This demonstrates AES-256 GCM using the browser's native Web Crypto API</p>
+
+		<h3>What do you want?</h3>
+		<div class="menu">
+			<button onclick="openEnc()">E</button>
+			<button onclick="openDec()">D</button>
+		</div>
+	</header>
+	<main>
+		<section id="enc-page" style="display: none;">
+			<h3>Encryption</h3>
+			<div class="control">
+				<label> Enter your data</label>
+				<textarea id="enc-text" rows="10" placeholder="Enter your text here"></textarea>
+			</div>
+			<div class="control">
+				<label> Enter your password:</label>
+				<input type="password" name="password" id="enc-password"
+					placeholder="Enter your password here">
+			</div>
+			<div>
+				<button onclick="handleEnc()">Encrypt!</button>
+			</div>
+		</section>
+		<section id="dec-page" style="display: none;">
+			<h3>Decryption</h3>
+			<div class="control">
+				<label> Enter your encrypted text</label>
+				<textarea id="dec-text" rows="10"
+					placeholder="Enter your encrypted text here"></textarea>
+			</div>
+			<div class="control">
+				<label> Enter your password:</label>
+				<input type="password" name="password" id="dec-password"
+					placeholder="Enter your password here">
+			</div>
+			<div>
+				<button onclick="handleDec()">Decrypt!</button>
+			</div>
+		</section>
+
+		<section id="display-msg" style="display: none;">
+			<h3>Your output will appear here</h3>
+			<div id="msg-data" class="force-wrap">
+			</div>
+			<div>
+				<button id="copy-clipboard"> Copy to clipboard</button>
+			</div>
+		</section>
+	</main>
+	<script src="notsosecure.js"></script>
+	<script>
+		function openEnc() {
+			const encEl = document.getElementById("enc-page");
+			const decEl = document.getElementById("dec-page");
+			const msgEl = document.getElementById("display-msg");
+			encEl.style.removeProperty('display');
+			decEl.style.display = "none";
+			msgEl.style.removeProperty('display');
+
+			const msgData = document.getElementById('msg-data');
+			msgData.innerHTML = '';
+		}
+
+		function openDec() {
+			const encEl = document.getElementById("enc-page");
+			const decEl = document.getElementById("dec-page");
+			const msgEl = document.getElementById("display-msg");
+			decEl.style.removeProperty('display');
+			encEl.style.display = "none";
+			msgEl.style.removeProperty('display');
+
+			const msgData = document.getElementById('msg-data');
+			msgData.innerHTML = '';
+		}
+
+		async function handleEnc() {
+			const passwordEl = document.getElementById("enc-password");
+			const textEl = document.getElementById("enc-text");
+			const outputEl = document.getElementById("msg-data");
+
+			const password = passwordEl.value;
+			const plaintext = textEl.value;
+
+			try {
+				const str = await enc(plaintext, password);
+
+				if (outputEl) {
+					outputEl.innerHTML = str;
+				}
+
+				console.log("Encryption Successful:", str);
+
+			} catch (error) {
+				console.error("Encryption Failed:", error.message);
+				alert(`Encryption failed: ${error.message}`);
+			}
+		}
+
+		async function handleDec() {
+			const passwordEl = document.getElementById("dec-password");
+			const textEl = document.getElementById("dec-text");
+			const outputEl = document.getElementById("msg-data");
+
+			const password = passwordEl.value;
+			const ciphertext = textEl.value;
+
+			try {
+				const str = await dec(ciphertext, password);
+
+				if (outputEl) {
+					outputEl.innerHTML = str;
+				}
+
+				console.log("Encryption Successful:", str);
+
+			} catch (error) {
+				console.error("Encryption Failed:", error.message);
+				alert(`Encryption failed: ${error.message}`);
+			}
+		}
+
+		async function copyMsgDataToClipboard() {
+			const msgDataElement = document.getElementById('msg-data');
+			if (!msgDataElement) {
+				console.error("Error: Element with ID 'msg-data' not found.");
+				return;
+			}
+
+			const textToCopy = msgDataElement.innerText || msgDataElement.textContent;
+
+			if (!textToCopy) {
+				console.warn("Clipboard copy cancelled: 'msg-data' is empty.");
+				return;
+			}
+
+			try {
+				await navigator.clipboard.writeText(textToCopy);
+				console.log('Content successfully copied to clipboard!');
+
+				const button = document.getElementById('copy-clipboard');
+				if (button) {
+					button.textContent = 'Copied! ✅';
+					setTimeout(() => {
+						button.textContent = 'Copy to clipboard';
+					}, 1500);
+				}
+
+			} catch (err) {
+				console.error('Failed to copy text: ', err);
+				alert('Failed to copy to clipboard. Please copy manually.');
+			}
+		}
+
+		document.getElementById('copy-clipboard').addEventListener('click', copyMsgDataToClipboard);
+	</script>
+</body>
+
+</html>
