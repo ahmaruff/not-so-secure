@@ -54,10 +54,9 @@
 
 		<section id="display-msg" style="display: none;">
 			<h3>Your output will appear here</h3>
-			<div id="msg-data" class="force-wrap">
-			</div>
-			<div>
-				<button id="copy-clipboard"> Copy to clipboard</button>
+			<pre id="msg-data" class="force-wrap"></pre>
+			<div style="margin-top: 10px;">
+				<button id="copy-clipboard">Copy to clipboard</button>
 			</div>
 		</section>
 	</main>
@@ -72,7 +71,7 @@
 			msgEl.style.removeProperty('display');
 
 			const msgData = document.getElementById('msg-data');
-			msgData.innerHTML = '';
+			msgData.textContent = '';
 		}
 
 		function openDec() {
@@ -84,7 +83,7 @@
 			msgEl.style.removeProperty('display');
 
 			const msgData = document.getElementById('msg-data');
-			msgData.innerHTML = '';
+			msgData.textContent = '';
 		}
 
 		async function handleEnc() {
@@ -95,11 +94,16 @@
 			const password = passwordEl.value;
 			const plaintext = textEl.value;
 
+			if (!password || !plaintext) {
+				alert("Please fill both password and text fields.");
+				return;
+			}
+
 			try {
 				const str = await enc(plaintext, password);
 
 				if (outputEl) {
-					outputEl.innerHTML = str;
+					outputEl.textContent = str;
 				}
 
 				console.log("Encryption Successful:", str);
@@ -118,11 +122,16 @@
 			const password = passwordEl.value;
 			const ciphertext = textEl.value;
 
+			if (!password || !ciphertext) {
+				alert("Please fill both password and ciphertext fields.");
+				return;
+			}
+
 			try {
 				const str = await dec(ciphertext, password);
 
 				if (outputEl) {
-					outputEl.innerHTML = str;
+					outputEl.textContent = str;
 				}
 
 				console.log("Encryption Successful:", str);
@@ -140,7 +149,7 @@
 				return;
 			}
 
-			const textToCopy = msgDataElement.innerText || msgDataElement.textContent;
+			const textToCopy = msgDataElement.textContent || msgDataElement.innerText;
 
 			if (!textToCopy) {
 				console.warn("Clipboard copy cancelled: 'msg-data' is empty.");
