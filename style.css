@@ -58,9 +58,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .force-wrap {
-  overflow-wrap: break-word; /* Modern standard */
-  /* For compatibility with older browsers: */
-  word-wrap: break-word; 
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: monospace;
+  padding: 10px;
+  background: #f6f6f6;
+  border-radius: 8px;
 }
 
 
